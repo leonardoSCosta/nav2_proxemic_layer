@@ -1,0 +1,6 @@
+<library path="nav2_proxemic_layer_plugin">
+  <class name="nav2_proxemic_layer::ProxemicLayer" type="nav2_proxemic_layer::ProxemicLayer" base_class_type="nav2_costmap_2d::Layer">
+    <description>Proxemic costmap layer implementing dual-Gaussian asymmetric personal zones, dominant-side offset, stationary inversion, IPS, and collective O-Space/p-Space zones.</description>
+  </class>
+</library>
+

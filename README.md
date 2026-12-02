@@ -49,7 +49,7 @@ onde cada ramo obedece à forma quadrática diagonal em coordenadas locais:
 
 $$\Phi(\mathbf{q}) = \exp\!\left(-\frac{1}{2}\left[\frac{x_{\text{loc}}^2}{\sigma_x^2} + \frac{y_{\text{loc}}^2}{\sigma_y^2}\right]\right)$$
 
-Como ambas compartilham a mesma variância transversal $`\sigma_x^2 = \kappa_{\text{ctx}}\,\sigma_{x,0}^2`$ (`sigma_x_sq * context_scale_factor`, com valor nominal de Hall $`\sigma_{x,0}^2 = 0.46/2 = 0.23\text{ m}^2$) na fronteira $y_{\text{loc}} = 0`$ e derivada longitudinal nula $`\left.\frac{\partial \Phi}{\partial y_{\text{loc}}}\right|_{y_{\text{loc}}=0} = 0`$, a superfície resultante é **estritamente contínua de classe $C^1$** em todo $`\mathbb{R}^2`$ (sem degraus artificiais para otimizadores locais ou MPPI/ORCA).
+Como ambas compartilham a mesma variância transversal $`\sigma_x^2 = \kappa_{\text{ctx}}\,\sigma_{x,0}^2`$ (`sigma_x_sq * context_scale_factor`, com valor nominal de Hall $`\sigma_{x,0}^2 = 0.46/2 = 0.23\text{ m}^2`$) na fronteira $`y_{\text{loc}} = 0`$ e derivada longitudinal nula $`\left.\frac{\partial \Phi}{\partial y_{\text{loc}}}\right|_{y_{\text{loc}}=0} = 0`$, a superfície resultante é **estritamente contínua de classe $C^1$** em todo $`\mathbb{R}^2`$ (sem degraus artificiais para otimizadores locais ou MPPI/ORCA).
 
 As variâncias longitudinais incorporam duas adaptações dinâmicas:
 
@@ -67,7 +67,7 @@ $$\sigma_{y,\text{longo}}^2 = \rho_F \, \sigma_x^2 \, \big(1 + k_v \min(\|\mathb
 O custo individual final $`C_i(\mathbf{q}) \in \{0, \dots, 252\}`$ na escala não-letal do `Costmap2D` é obtido pelo envelope máximo entre três termos:
 1. **Zona Íntima de Hall**: dentro do raio físico verdadeiro $`\|\mathbf{q} - \mathbf{p}_i\|_2 \le R_{\text{int}}`$ (`intimate_radius = 0.45 m`), impõe-se o piso rígido $C_{\text{int}} = 252$ (`intimate_zone_cost`).
 2. **Zona Pessoal/Social Gaussiana**: $`C_{\text{gauss}}(\mathbf{q}) = A\,\Phi_i(\mathbf{q})`$ truncada para zero abaixo de $C_{\text{cut}}$ (`cutoff = 5.0`).
-3. **Information Process Space — IPS** (opcional, `enable_ips = true`): corredor perceptual antecipatório à frente de pedestres em caminhada ($`0 < y_0 \le L_{\text{IPS}}`$, $`|x_0| \le W_{\text{IPS}}/2$ e $|\text{atan2}(x_0, y_0)| \le \theta_{\text{IPS}}`$), decaindo suavemente de `ips_peak_cost` na origem até zero em $L_{\text{IPS}}$.
+3. **Information Process Space — IPS** (opcional, `enable_ips = true`): corredor perceptual antecipatório à frente de pedestres em caminhada ($`0 < y_0 \le L_{\text{IPS}}`$, $`|x_0| \le W_{\text{IPS}}/2`$ e $`|\text{atan2}(x_0, y_0)| \le \theta_{\text{IPS}}`$), decaindo suavemente de `ips_peak_cost` na origem até zero em $L_{\text{IPS}}$.
 
 ---
 

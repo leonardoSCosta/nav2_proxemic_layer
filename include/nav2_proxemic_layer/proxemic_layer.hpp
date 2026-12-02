@@ -66,6 +66,7 @@ private:
   double prev_max_x_ = -1e30;
   double prev_max_y_ = -1e30;
   bool had_bounds_ = false;
+  bool grid_was_nonempty_ = false;
 
   rclcpp::Subscription<people_msgs::msg::People>::SharedPtr people_sub_;
   rclcpp_lifecycle::LifecyclePublisher<nav_msgs::msg::OccupancyGrid>::SharedPtr grid_pub_;

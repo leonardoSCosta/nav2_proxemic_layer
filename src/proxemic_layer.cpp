@@ -7,11 +7,52 @@
 
 #include "geometry_msgs/msg/point_stamped.hpp"
 #include "pluginlib/class_list_macros.hpp"
+#include "rcl_interfaces/msg/floating_point_range.hpp"
+#include "rcl_interfaces/msg/integer_range.hpp"
+#include "rcl_interfaces/msg/parameter_descriptor.hpp"
 #include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
 #include "tf2/utils.h"
 
 namespace nav2_proxemic_layer
 {
+
+namespace
+{
+rcl_interfaces::msg::ParameterDescriptor makeDoubleDesc(
+  const std::string & desc_text, double min_v, double max_v)
+{
+  rcl_interfaces::msg::ParameterDescriptor d;
+  d.description = desc_text;
+  rcl_interfaces::msg::FloatingPointRange r;
+  r.from_value = min_v;
+  r.to_value = max_v;
+  r.step = 0.0;
+  d.floating_point_range.push_back(r);
+  return d;
+}
+
+rcl_interfaces::msg::ParameterDescriptor makeIntDesc(
+  const std::string & desc_text, int min_v, int max_v)
+{
+  rcl_interfaces::msg::ParameterDescriptor d;
+  d.description = desc_text;
+  rcl_interfaces::msg::IntegerRange r;
+  r.from_value = min_v;
+  r.to_value = max_v;
+  r.step = 1;
+  d.integer_range.push_back(r);
+  return d;
+}
+
+rcl_interfaces::msg::ParameterDescriptor makeSimpleDesc(
+  const std::string & desc_text, bool read_only = false)
+{
+  rcl_interfaces::msg::ParameterDescriptor d;
+  d.description = desc_text;
+  d.read_only = read_only;
+  return d;
+}
+}  // namespace
 
 void ProxemicLayer::onInitialize()
 {
@@ -20,40 +61,79 @@ void ProxemicLayer::onInitialize()
     throw std::runtime_error("Failed to lock LifecycleNode in ProxemicLayer::onInitialize");
   }
 
-  declareParameter("enabled", rclcpp::ParameterValue(true));
-  declareParameter("people_topic", rclcpp::ParameterValue(std::string("/people")));
-  declareParameter("people_timeout_s", rclcpp::ParameterValue(1.5));
-  declareParameter("transform_tolerance", rclcpp::ParameterValue(0.25));
-  declareParameter("publish_occgrid", rclcpp::ParameterValue(true));
+  auto declareDescribed = [this, &node](
+    const std::string & param_name,
+    const rclcpp::ParameterValue & value,
+    const rcl_interfaces::msg::ParameterDescriptor & desc)
+  {
+    const std::string full_name = getFullName(param_name);
+    if (!node->has_parameter(full_name)) {
+      local_params_.insert(full_name);
+      node->declare_parameter(full_name, value, desc);
+    }
+  };
 
-  // Mathematical parameters from docs/proxemics.pdf
-  declareParameter("amplitude", rclcpp::ParameterValue(250.0));
-  declareParameter("cutoff", rclcpp::ParameterValue(5.0));
-  declareParameter("sigma_x_sq", rclcpp::ParameterValue(0.23));
-  declareParameter("context_scale_factor", rclcpp::ParameterValue(1.0));
-  declareParameter("front_elongation_ratio", rclcpp::ParameterValue(4.0));
-  declareParameter("enable_velocity_scaling", rclcpp::ParameterValue(true));
-  declareParameter("velocity_elongation_gain", rclcpp::ParameterValue(0.50));
-  declareParameter("stationary_vel_threshold", rclcpp::ParameterValue(0.12));
+  declareDescribed("enabled", rclcpp::ParameterValue(true),
+    makeSimpleDesc("Ativa/desativa o carimbo das zonas proxemicas no Costmap2D."));
+  declareDescribed("people_topic", rclcpp::ParameterValue(std::string("/people")),
+    makeSimpleDesc("Topico people_msgs/People de entrada publicado pelo pedestrian_tracker_node.", true));
+  declareDescribed("people_timeout_s", rclcpp::ParameterValue(1.5),
+    makeDoubleDesc("Tempo maximo (s) sem receber novas mensagens em /people antes de limpar as zonas.", 0.1, 10.0));
+  declareDescribed("transform_tolerance", rclcpp::ParameterValue(0.25),
+    makeDoubleDesc("Tolerancia temporal TF (s) ao transformar posicoes/velocidades para o global_frame do costmap.", 0.01, 2.0));
+  declareDescribed("publish_occgrid", rclcpp::ParameterValue(true),
+    makeSimpleDesc("Publica OccupancyGrid isolado em ~/proxemic_grid (Transient Local) para inspecao no RViz.", true));
 
-  declareParameter("dominant_side", rclcpp::ParameterValue(std::string("right")));
-  declareParameter("dominant_side_offset", rclcpp::ParameterValue(0.08));
-  declareParameter("invert_when_stationary", rclcpp::ParameterValue(true));
+  declareDescribed("amplitude", rclcpp::ParameterValue(250.0),
+    makeDoubleDesc("Custo maximo A no pico da mistura de Gaussianas proxemicas (escala Costmap2D [1, 252]).", 1.0, 252.0));
+  declareDescribed("cutoff", rclcpp::ParameterValue(5.0),
+    makeDoubleDesc("Custo minimo de corte C_cut abaixo do qual a cauda Gaussiana e truncada para zero.", 1.0, 120.0));
+  declareDescribed("sigma_x_sq", rclcpp::ParameterValue(0.23),
+    makeDoubleDesc("Variancia lateral base sigma_x^2 (m^2) da zona pessoal de Hall (0.46/2 = 0.23 m^2).", 0.03, 2.50));
+  declareDescribed("context_scale_factor", rclcpp::ParameterValue(1.0),
+    makeDoubleDesc("Fator multiplicador global de contexto sobre sigma_x^2 (ex.: corredores estreitos vs saloes).", 0.25, 3.0));
+  declareDescribed("front_elongation_ratio", rclcpp::ParameterValue(4.0),
+    makeDoubleDesc("Razao base de alongamento frontal sigma_{y,F}^2 / sigma_x^2 (4.0 reproduz oval 2x mais longa a frente).", 1.0, 12.0));
+  declareDescribed("enable_velocity_scaling", rclcpp::ParameterValue(true),
+    makeSimpleDesc("Dilata progressivamente o semieixo frontal da zona proxemica proporcionalmente a velocidade |v| do pedestre."));
+  declareDescribed("velocity_elongation_gain", rclcpp::ParameterValue(0.50),
+    makeDoubleDesc("Ganho cinematica k_v (s/m) que alonga a Gaussiana frontal conforme |v| cresce.", 0.0, 3.0));
+  declareDescribed("stationary_vel_threshold", rclcpp::ParameterValue(0.12),
+    makeDoubleDesc("Velocidade (m/s) abaixo da qual o pedestre e tratado como parado.", 0.01, 0.80));
 
-  declareParameter("intimate_radius", rclcpp::ParameterValue(0.45));
-  declareParameter("intimate_zone_cost", rclcpp::ParameterValue(252));
+  declareDescribed("dominant_side", rclcpp::ParameterValue(std::string("right")),
+    makeSimpleDesc("Lado dominante da pessoa ('right', 'left' ou 'none'); estreita a zona pessoal nesse lado."));
+  declareDescribed("dominant_side_offset", rclcpp::ParameterValue(0.08),
+    makeDoubleDesc("Deslocamento ortogonal (m) do centro Gaussiano na direcao oposta ao lado dominante (Fig. 23).", 0.0, 0.45));
+  declareDescribed("invert_when_stationary", rclcpp::ParameterValue(true),
+    makeSimpleDesc("Quando o pedestre esta parado, alonga levemente a zona traseira (surpresa pelas costas) em vez da frontal."));
 
-  declareParameter("enable_ips", rclcpp::ParameterValue(false));
-  declareParameter("ips_half_angle_rad", rclcpp::ParameterValue(0.785398163));
-  declareParameter("ips_width", rclcpp::ParameterValue(1.00));
-  declareParameter("ips_max_length", rclcpp::ParameterValue(4.50));
-  declareParameter("ips_scale_length_by_velocity", rclcpp::ParameterValue(false));
-  declareParameter("ips_time_horizon", rclcpp::ParameterValue(3.5));
-  declareParameter("ips_peak_cost", rclcpp::ParameterValue(220));
+  declareDescribed("intimate_radius", rclcpp::ParameterValue(0.45),
+    makeDoubleDesc("Raio da zona intima intransponivel de Hall (m) ao redor do centroide do pedestre.", 0.0, 1.20));
+  declareDescribed("intimate_zone_cost", rclcpp::ParameterValue(252),
+    makeIntDesc("Custo imposto dentro de intimate_radius (252 = maximo nao-letal antes de INSCRIBED 253).", 100, 252));
 
-  declareParameter("enable_collective_zones", rclcpp::ParameterValue(true));
-  declareParameter("o_space_cost", rclcpp::ParameterValue(248));
-  declareParameter("p_space_peak_cost", rclcpp::ParameterValue(180));
+  declareDescribed("enable_ips", rclcpp::ParameterValue(false),
+    makeSimpleDesc("Ativa o cone frontal estendido Information Process Space (IPS) para navegacao antecipatoria."));
+  declareDescribed("ips_half_angle_rad", rclcpp::ParameterValue(0.785398163),
+    makeDoubleDesc("Semi-angulo de abertura (rad) do setor frontal IPS.", 0.15, 1.57));
+  declareDescribed("ips_width", rclcpp::ParameterValue(1.00),
+    makeDoubleDesc("Largura lateral (m) do envelope IPS a frente do pedestre em movimento.", 0.20, 3.0));
+  declareDescribed("ips_max_length", rclcpp::ParameterValue(4.50),
+    makeDoubleDesc("Comprimento maximo (m) do envelope IPS a frente do pedestre.", 0.50, 10.0));
+  declareDescribed("ips_scale_length_by_velocity", rclcpp::ParameterValue(false),
+    makeSimpleDesc("Escala o alcance longitudinal do IPS por |v| * ips_time_horizon."));
+  declareDescribed("ips_time_horizon", rclcpp::ParameterValue(3.5),
+    makeDoubleDesc("Horizonte temporal (s) usado quando ips_scale_length_by_velocity=true.", 0.5, 10.0));
+  declareDescribed("ips_peak_cost", rclcpp::ParameterValue(220),
+    makeIntDesc("Custo maximo no nucleo do Information Process Space [1, 252].", 1, 252));
+
+  declareDescribed("enable_collective_zones", rclcpp::ParameterValue(true),
+    makeSimpleDesc("Renderiza zonas coletivas O-Space e p-Space quando F-formations (grupos) sao detectados."));
+  declareDescribed("o_space_cost", rclcpp::ParameterValue(248),
+    makeIntDesc("Custo no interior do O-Space conversacional para evitar que o robo corte pelo meio do grupo.", 50, 252));
+  declareDescribed("p_space_peak_cost", rclcpp::ParameterValue(180),
+    makeIntDesc("Custo maximo no anel periferico p-Space ao redor dos integrantes do grupo.", 20, 252));
 
   refreshParameters();
 
@@ -64,7 +144,8 @@ void ProxemicLayer::onInitialize()
     std::bind(&ProxemicLayer::onPeopleReceived, this, std::placeholders::_1));
 
   if (publish_occgrid_) {
-    grid_pub_ = node->create_publisher<nav_msgs::msg::OccupancyGrid>("proxemic_grid", 1);
+    auto grid_qos = rclcpp::QoS(rclcpp::KeepLast(1)).transient_local().reliable();
+    grid_pub_ = node->create_publisher<nav_msgs::msg::OccupancyGrid>("proxemic_grid", grid_qos);
     grid_pub_->on_activate();
   }
 
@@ -343,7 +424,7 @@ void ProxemicLayer::updateCosts(
   int max_j)
 {
   current_ = true;
-  if (!enabled_ || transformed_people_.empty()) {
+  if (!enabled_) {
     return;
   }
 
@@ -354,13 +435,31 @@ void ProxemicLayer::updateCosts(
     return;
   }
 
+  const bool pub_grid = (publish_occgrid_ && grid_pub_ && grid_pub_->is_activated());
+  if (transformed_people_.empty()) {
+    if (pub_grid && grid_was_nonempty_) {
+      nav_msgs::msg::OccupancyGrid empty_grid;
+      empty_grid.header.stamp = clock_->now();
+      empty_grid.header.frame_id = layered_costmap_->getGlobalFrameID();
+      empty_grid.info.width = static_cast<uint32_t>(size_x);
+      empty_grid.info.height = static_cast<uint32_t>(size_y);
+      empty_grid.info.resolution = static_cast<float>(res);
+      empty_grid.info.origin.position.x = master_grid.getOriginX();
+      empty_grid.info.origin.position.y = master_grid.getOriginY();
+      empty_grid.info.origin.orientation.w = 1.0;
+      empty_grid.data.assign(static_cast<size_t>(size_x * size_y), 0);
+      grid_pub_->publish(empty_grid);
+      grid_was_nonempty_ = false;
+    }
+    return;
+  }
+
   min_i = std::clamp(min_i, 0, size_x);
   min_j = std::clamp(min_j, 0, size_y);
   max_i = std::clamp(max_i, 0, size_x);
   max_j = std::clamp(max_j, 0, size_y);
 
   nav_msgs::msg::OccupancyGrid occ_grid;
-  const bool pub_grid = (publish_occgrid_ && grid_pub_ && grid_pub_->is_activated());
   if (pub_grid) {
     occ_grid.header.stamp = clock_->now();
     occ_grid.header.frame_id = layered_costmap_->getGlobalFrameID();
@@ -456,6 +555,7 @@ void ProxemicLayer::updateCosts(
 
   if (pub_grid) {
     grid_pub_->publish(occ_grid);
+    grid_was_nonempty_ = true;
   }
 }
 

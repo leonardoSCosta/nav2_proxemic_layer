@@ -25,7 +25,7 @@ DominantSide ProxemicZoneEvaluator::parseDominantSide(
 double ProxemicZoneEvaluator::computePersonInfluenceRadius(
   const ProxemicPersonState & person) const noexcept
 {
-  const double amp = std::clamp(config_.amplitude, 1.0, 254.0);
+  const double amp = std::clamp(config_.amplitude, 1.0, 255.0);
   const double cutoff = std::clamp(config_.cutoff_cost, 0.5, amp - 0.1);
   const double base_var = std::max(1e-3, config_.sigma_x_sq * std::max(0.05, config_.context_scale_factor));
 
@@ -134,7 +134,7 @@ unsigned char ProxemicZoneEvaluator::evaluatePersonCost(
 
   // 2. Dual-Gaussian Personal/Social Zone (Eq. 3.1 - 3.2)
   const double phi = evaluateDualGaussianPhi(q_world, person);
-  const double amp = std::clamp(config_.amplitude, 1.0, 252.0);
+  const double amp = std::clamp(config_.amplitude, 1.0, 255.0);
   const double gauss_cost = amp * phi;
   if (gauss_cost >= config_.cutoff_cost) {
     cost = std::max(cost, gauss_cost);

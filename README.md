@@ -103,7 +103,7 @@ local_costmap:
         people_topic: "/people"
         enabled: True
         publish_occgrid: True
-        amplitude: 250.0
+        amplitude: 255.0
         cutoff: 5.0
         sigma_x_sq: 0.23
         context_scale_factor: 1.0
@@ -135,7 +135,7 @@ Todos os parâmetros contam com `ParameterDescriptor` ROS 2 e são relidos dinam
 | `people_timeout_s` | `double` | `1.5` | `[0.1, 10.0]` s | Limpa zonas caso `/people` pare de atualizar por mais que este tempo. |
 | `transform_tolerance` | `double` | `0.25` | `[0.01, 2.0]` s | Tolerância TF ao transformar estados para o `global_frame` do costmap. |
 | `publish_occgrid` | `bool` | `true` | *read-only* | Publica `~/proxemic_grid` (`Transient Local`) isolado para inspeção no RViz. |
-| `amplitude` | `double` | `250.0` | `[1.0, 252.0]` | Amplitude máxima $A$ da mistura Gaussiana. |
+| `amplitude` | `double` | `255.0` | `[1.0, 255.0]` | Amplitude máxima $A$ da mistura Gaussiana. |
 | `cutoff` | `double` | `5.0` | `[1.0, 120.0]` | Custo mínimo $C_{\text{cut}}$ de truncamento da cauda. |
 | `sigma_x_sq` | `double` | `0.23` | `[0.03, 2.50]` $\text{m}^2$ | Variância transversal base $\sigma_{x,0}^2$ da zona pessoal. |
 | `context_scale_factor` | `double` | `1.0` | `[0.25, 3.0]` | Multiplicador global $\kappa_{\text{ctx}}$ (reduza para `0.6–0.8` em portas/corredores estreitos). |

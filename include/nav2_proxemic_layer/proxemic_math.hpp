@@ -38,7 +38,7 @@ struct CollectiveGroupZone
 struct ProxemicModelConfig
 {
   // Peak amplitude & cutoff on Nav2 [0..252] non-lethal cost scale
-  double amplitude = 250.0;
+  double amplitude = 255.0;
   double cutoff_cost = 5.0;
 
   // Dual-Gaussian Personal Zone (docs/proxemics.pdf Eq. 3.1 & 3.2: sigma_x^2 = 0.46 / 2 = 0.23 m^2)

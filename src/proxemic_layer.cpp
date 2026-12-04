@@ -84,8 +84,8 @@ void ProxemicLayer::onInitialize()
   declareDescribed("publish_occgrid", rclcpp::ParameterValue(true),
     makeSimpleDesc("Publica OccupancyGrid isolado em ~/proxemic_grid (Transient Local) para inspecao no RViz.", true));
 
-  declareDescribed("amplitude", rclcpp::ParameterValue(250.0),
-    makeDoubleDesc("Custo maximo A no pico da mistura de Gaussianas proxemicas (escala Costmap2D [1, 252]).", 1.0, 252.0));
+  declareDescribed("amplitude", rclcpp::ParameterValue(255.0),
+    makeDoubleDesc("Custo maximo A no pico da mistura de Gaussianas proxemicas (escala Costmap2D [1, 255]).", 1.0, 255.0));
   declareDescribed("cutoff", rclcpp::ParameterValue(5.0),
     makeDoubleDesc("Custo minimo de corte C_cut abaixo do qual a cauda Gaussiana e truncada para zero.", 1.0, 120.0));
   declareDescribed("sigma_x_sq", rclcpp::ParameterValue(0.23),

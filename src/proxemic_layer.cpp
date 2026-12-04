@@ -111,7 +111,7 @@ void ProxemicLayer::onInitialize()
   declareDescribed("intimate_radius", rclcpp::ParameterValue(0.45),
     makeDoubleDesc("Raio da zona intima intransponivel de Hall (m) ao redor do centroide do pedestre.", 0.0, 1.20));
   declareDescribed("intimate_zone_cost", rclcpp::ParameterValue(252),
-    makeIntDesc("Custo imposto dentro de intimate_radius (252 = maximo nao-letal antes de INSCRIBED 253).", 100, 252));
+    makeIntDesc("Custo imposto dentro de intimate_radius (252 = maximo nao-letal antes de INSCRIBED 253 e LETHAL 254).", 100, 254));
 
   declareDescribed("enable_ips", rclcpp::ParameterValue(false),
     makeSimpleDesc("Ativa o cone frontal estendido Information Process Space (IPS) para navegacao antecipatoria."));
@@ -126,14 +126,14 @@ void ProxemicLayer::onInitialize()
   declareDescribed("ips_time_horizon", rclcpp::ParameterValue(3.5),
     makeDoubleDesc("Horizonte temporal (s) usado quando ips_scale_length_by_velocity=true.", 0.5, 10.0));
   declareDescribed("ips_peak_cost", rclcpp::ParameterValue(220),
-    makeIntDesc("Custo maximo no nucleo do Information Process Space [1, 252].", 1, 252));
+    makeIntDesc("Custo maximo no nucleo do Information Process Space [1, 254].", 1, 254));
 
   declareDescribed("enable_collective_zones", rclcpp::ParameterValue(true),
     makeSimpleDesc("Renderiza zonas coletivas O-Space e p-Space quando F-formations (grupos) sao detectados."));
   declareDescribed("o_space_cost", rclcpp::ParameterValue(248),
-    makeIntDesc("Custo no interior do O-Space conversacional para evitar que o robo corte pelo meio do grupo.", 50, 252));
+    makeIntDesc("Custo no interior do O-Space conversacional para evitar que o robo corte pelo meio do grupo.", 50, 254));
   declareDescribed("p_space_peak_cost", rclcpp::ParameterValue(180),
-    makeIntDesc("Custo maximo no anel periferico p-Space ao redor dos integrantes do grupo.", 20, 252));
+    makeIntDesc("Custo maximo no anel periferico p-Space ao redor dos integrantes do grupo.", 20, 254));
 
   refreshParameters();
 

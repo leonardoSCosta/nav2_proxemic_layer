@@ -188,7 +188,7 @@ void ProxemicLayer::refreshParameters()
   int intimate_cost = 252;
   node->get_parameter(name_ + ".intimate_radius", cfg.intimate_radius_m);
   node->get_parameter(name_ + ".intimate_zone_cost", intimate_cost);
-  cfg.intimate_zone_cost = static_cast<unsigned char>(std::clamp(intimate_cost, 1, 252));
+  cfg.intimate_zone_cost = static_cast<unsigned char>(std::clamp(intimate_cost, 1, 254));
 
   int ips_cost = 220;
   node->get_parameter(name_ + ".enable_ips", cfg.enable_ips);
@@ -198,15 +198,15 @@ void ProxemicLayer::refreshParameters()
   node->get_parameter(name_ + ".ips_scale_length_by_velocity", cfg.ips_scale_length_by_velocity);
   node->get_parameter(name_ + ".ips_time_horizon", cfg.ips_time_horizon_s);
   node->get_parameter(name_ + ".ips_peak_cost", ips_cost);
-  cfg.ips_peak_cost = static_cast<unsigned char>(std::clamp(ips_cost, 1, 252));
+  cfg.ips_peak_cost = static_cast<unsigned char>(std::clamp(ips_cost, 1, 254));
 
   int o_cost = 248;
   int p_cost = 180;
   node->get_parameter(name_ + ".enable_collective_zones", cfg.enable_collective_zones);
   node->get_parameter(name_ + ".o_space_cost", o_cost);
   node->get_parameter(name_ + ".p_space_peak_cost", p_cost);
-  cfg.o_space_cost = static_cast<unsigned char>(std::clamp(o_cost, 1, 252));
-  cfg.p_space_peak_cost = static_cast<unsigned char>(std::clamp(p_cost, 1, 252));
+  cfg.o_space_cost = static_cast<unsigned char>(std::clamp(o_cost, 1, 254));
+  cfg.p_space_peak_cost = static_cast<unsigned char>(std::clamp(p_cost, 1, 254));
 
   evaluator_.setConfig(cfg);
 }
@@ -506,7 +506,7 @@ void ProxemicLayer::updateCosts(
         }
         if (pub_grid) {
           const size_t gidx = static_cast<size_t>(j * size_x + i);
-          const int8_t scaled = static_cast<int8_t>(std::min(100, static_cast<int>(prox_cost) * 100 / 252));
+          const int8_t scaled = static_cast<int8_t>(std::min(100, static_cast<int>(prox_cost) * 100 / 254));
           occ_grid.data[gidx] = std::max(occ_grid.data[gidx], scaled);
         }
       }
@@ -546,7 +546,7 @@ void ProxemicLayer::updateCosts(
         }
         if (pub_grid) {
           const size_t gidx = static_cast<size_t>(j * size_x + i);
-          const int8_t scaled = static_cast<int8_t>(std::min(100, static_cast<int>(gcost) * 100 / 252));
+          const int8_t scaled = static_cast<int8_t>(std::min(100, static_cast<int>(gcost) * 100 / 254));
           occ_grid.data[gidx] = std::max(occ_grid.data[gidx], scaled);
         }
       }

@@ -104,14 +104,14 @@ public:
     const ProxemicPersonState & person) const noexcept;
 
   /**
-   * @brief Evaluate total Nav2 cost [0..252] induced by a single person (Dual-Gaussian + Intimate + IPS) at q_world.
+   * @brief Evaluate total Nav2 cost [0..254] induced by a single person (Dual-Gaussian + Intimate + IPS) at q_world.
    */
   unsigned char evaluatePersonCost(
     const Eigen::Vector2d & q_world,
     const ProxemicPersonState & person) const noexcept;
 
   /**
-   * @brief Evaluate collective O-Space / p-Space Nav2 cost [0..252] induced by a social group at q_world.
+   * @brief Evaluate collective O-Space / p-Space Nav2 cost [0..254] induced by a social group at q_world.
    */
   unsigned char evaluateGroupCost(
     const Eigen::Vector2d & q_world,

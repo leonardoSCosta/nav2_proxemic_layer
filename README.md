@@ -64,8 +64,8 @@ $$\sigma_{y,\text{longo}}^2 = \rho_F \, \sigma_x^2 \, \big(1 + k_v \min(\|\mathb
 ---
 
 ### 1.3 Zona Íntima e Information Process Space (IPS)
-O custo individual final $`C_i(\mathbf{q}) \in \{0, \dots, 252\}`$ na escala não-letal do `Costmap2D` é obtido pelo envelope máximo entre três termos:
-1. **Zona Íntima de Hall**: dentro do raio físico verdadeiro $`\|\mathbf{q} - \mathbf{p}_i\|_2 \le R_{\text{int}}`$ (`intimate_radius = 0.45 m`), impõe-se o piso rígido $C_{\text{int}} = 252$ (`intimate_zone_cost`).
+O custo individual final $`C_i(\mathbf{q}) \in \{0, \dots, 254\}`$ na escala não-letal do `Costmap2D` é obtido pelo envelope máximo entre três termos:
+1. **Zona Íntima de Hall**: dentro do raio físico verdadeiro $`\|\mathbf{q} - \mathbf{p}_i\|_2 \le R_{\text{int}}`$ (`intimate_radius = 0.45 m`), impõe-se o piso rígido $C_{\text{int}} = 254$ (`intimate_zone_cost`).
 2. **Zona Pessoal/Social Gaussiana**: $`C_{\text{gauss}}(\mathbf{q}) = A\,\Phi_i(\mathbf{q})`$ truncada para zero abaixo de $C_{\text{cut}}$ (`cutoff = 5.0`).
 3. **Information Process Space — IPS** (opcional, `enable_ips = true`): corredor perceptual antecipatório à frente de pedestres em caminhada ($`0 < y_0 \le L_{\text{IPS}}`$, $`|x_0| \le W_{\text{IPS}}/2`$ e $`|\text{atan2}(x_0, y_0)| \le \theta_{\text{IPS}}`$), decaindo suavemente de `ips_peak_cost` na origem até zero em $L_{\text{IPS}}$.
 
@@ -147,17 +147,17 @@ Todos os parâmetros contam com `ParameterDescriptor` ROS 2 e são relidos dinam
 | `dominant_side_offset` | `double` | `0.08` | `[0.0, 0.45]` m | Deslocamento lateral $d_{\text{dom}}$ na direção oposta ao lado dominante. |
 | `invert_when_stationary` | `bool` | `true` | — | Inverte o semieixo alongado para trás quando a pessoa está parada. |
 | `intimate_radius` | `double` | `0.45` | `[0.0, 1.20]` m | Raio da zona íntima de alto custo ao redor do pedestre. |
-| `intimate_zone_cost` | `int` | `252` | `[100, 252]` | Custo aplicado dentro de `intimate_radius`. |
+| `intimate_zone_cost` | `int` | `252` | `[100, 254]` | Custo aplicado dentro de `intimate_radius`. |
 | `enable_ips` | `bool` | `false` | — | Ativa o corredor frontal antecipatório *Information Process Space*. |
 | `ips_half_angle_rad` | `double` | `0.7854` | `[0.15, 1.57]` rad | Semi-ângulo de abertura do cone IPS ($45^\circ$). |
 | `ips_width` | `double` | `1.00` | `[0.20, 3.0]` m | Largura transversal máxima do IPS. |
 | `ips_max_length` | `double` | `4.50` | `[0.50, 10.0]` m | Alcance longitudinal máximo do IPS. |
 | `ips_scale_length_by_velocity` | `bool` | `false` | — | Limita o comprimento do IPS por $\|\mathbf{v}\|\cdot T_{\text{IPS}}$. |
 | `ips_time_horizon` | `double` | `3.5` | `[0.5, 10.0]` s | Horizonte temporal $T_{\text{IPS}}$ do espaço de processamento. |
-| `ips_peak_cost` | `int` | `220` | `[1, 252]` | Custo máximo da região IPS. |
+| `ips_peak_cost` | `int` | `220` | `[1, 254]` | Custo máximo da região IPS. |
 | `enable_collective_zones` | `bool` | `true` | — | Renderiza zonas coletivas *O-Space* e *p-Space* de grupos. |
-| `o_space_cost` | `int` | `248` | `[50, 252]` | Custo interno do *O-Space* conversacional. |
-| `p_space_peak_cost` | `int` | `180` | `[20, 252]` | Custo de pico no anel periférico *p-Space*. |
+| `o_space_cost` | `int` | `248` | `[50, 254]` | Custo interno do *O-Space* conversacional. |
+| `p_space_peak_cost` | `int` | `180` | `[20, 254]` | Custo de pico no anel periférico *p-Space*. |
 
 ---
 

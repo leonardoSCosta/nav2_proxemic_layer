@@ -175,7 +175,7 @@ unsigned char ProxemicZoneEvaluator::evaluatePersonCost(
   if (cost < config_.cutoff_cost) {
     return 0;
   }
-  return static_cast<unsigned char>(std::clamp(std::llround(cost), 0LL, 252LL));
+  return static_cast<unsigned char>(std::clamp(std::llround(cost), 0LL, 254LL));
 }
 
 unsigned char ProxemicZoneEvaluator::evaluateGroupCost(
@@ -197,7 +197,7 @@ unsigned char ProxemicZoneEvaluator::evaluateGroupCost(
   }
 
   if (d <= r_o) {
-    return std::min<unsigned char>(config_.o_space_cost, 252);
+    return std::min<unsigned char>(config_.o_space_cost, 254);
   }
 
   // Smooth Gaussian decay across p-Space ring [r_o .. r_p]
@@ -209,7 +209,7 @@ unsigned char ProxemicZoneEvaluator::evaluateGroupCost(
   if (c < config_.cutoff_cost) {
     return 0;
   }
-  return static_cast<unsigned char>(std::clamp(std::llround(c), 0LL, 252LL));
+  return static_cast<unsigned char>(std::clamp(std::llround(c), 0LL, 254LL));
 }
 
 }  // namespace nav2_proxemic_layer

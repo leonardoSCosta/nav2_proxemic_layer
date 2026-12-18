@@ -341,13 +341,16 @@ void ProxemicLayer::updateBounds(
     std::string g_id;
     double g_ox = 0.0, g_oy = 0.0, g_orad = 0.60, g_prad = 1.20;
     bool has_g_center = false;
+    bool is_detected = true;
 
     const size_t ntags = std::min(p.tagnames.size(), p.tags.size());
     for (size_t k = 0; k < ntags; ++k) {
       const auto & key = p.tagnames[k];
       const auto & val = p.tags[k];
       try {
-        if (key == "yaw") {
+        if (key == "detected") {
+          is_detected = !(val == "false" || val == "0");
+        } else if (key == "yaw") {
           st.yaw = std::stod(val) + rot_yaw;
         } else if (key == "has_orientation") {
           st.has_orientation = (val == "1" || val == "true");
@@ -370,6 +373,10 @@ void ProxemicLayer::updateBounds(
         }
       } catch (const std::exception &) {
       }
+    }
+
+    if (!is_detected) {
+      continue;
     }
 
     const double r = evaluator_.computePersonInfluenceRadius(st);
